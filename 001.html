@@ -1229,11 +1229,25 @@
             </div>
           </div>
 
-          <div style="font-size:0.84em; font-weight:700; color:#1e293b; margin-bottom:5px;">
-            1) 고정멤버 선택 (Regular Members · Tap to Check-in / Cancel):
-          </div>
-          <div id="live-fixed-members-wrap" style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-            
+          <div style="display:grid; grid-template-columns:1fr; gap:8px; margin-bottom:10px;">
+            <div style="background:#ffffff; border:1px solid #bbf7d0; border-left:4px solid #16a34a; border-radius:8px; padding:8px 10px;">
+              <div style="font-size:0.84em; font-weight:800; color:#14532d; margin-bottom:5px;">
+                🎤 스피커 파트 (Speaker Part · 고정멤버 체크인/취소):
+              </div>
+              <div id="live-fixed-members-wrap" style="display:flex; flex-wrap:wrap; gap:6px;">
+                
+              </div>
+            </div>
+
+            <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #475569; border-radius:8px; padding:8px 10px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:5px;">
+                <span style="font-size:0.84em; font-weight:800; color:#1e293b;">
+                  🎧 리스너 파트 (Listener Zone · <span id="live-listener-count">0</span>명)
+                </span>
+                <span style="font-size:10.5px; color:#64748b; font-weight:600;">KR 075 수민·Olyvia 리스너존 이동 반영</span>
+              </div>
+              <div id="live-listener-zone-chips" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+            </div>
           </div>
 
           <div style="font-size:0.84em; font-weight:700; color:#1e293b; margin-bottom:5px;">
@@ -2285,7 +2299,7 @@ Used before a clause to connect a figurative or hypothetical situation.
         </div>
 
         <div class="att-rule-box" data-pdf-keep-with-next="true" style="font-size:11.5px; font-weight:700; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
-          📌 [한국어 (Korean)] 출석률 랭킹은 73번째 노래(No.073)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (KR ranking from Song #073)
+          📌 [인도네시아어 (Indonesian)] 출석률 랭킹은 1번째 노래(No.001)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (ID ranking from Song #001)
         </div>
         <div class="print-block att-podium-grid" data-pdf-atomic="att-podium" style="display:grid; grid-template-columns:repeat(1, 1fr); gap:10px; margin-bottom:10px; break-inside:avoid; page-break-inside:avoid;">
           
@@ -3180,7 +3194,7 @@ Used before a clause to connect a figurative or hypothetical situation.
     let liveRankPeriod = "ALL";
     let liveRankShowAll = false;
     const LIVE_SONG_TITLE = "Kidung";
-    const LIVE_ADMIN_PASSWORD = "see831";
+    const LIVE_ADMIN_PASSWORD = "1234";
     let livePromotionDays = 30;
     const LIVE_ATT_START_NO = 1;
     const LIVE_ATT_EXCLUDE_ZERO = true;
@@ -3714,26 +3728,50 @@ Used before a clause to connect a figurative or hypothetical situation.
       const cntEl = document.getElementById('admin-force-att-count');
       const presentSet = new Set(liveAttendees.map(a => a.name));
 
+      const buildAdminFixedBtn = (name) => {
+        const isPresent = presentSet.has(name);
+        const isListener = isListenerZoneMember(name);
+        const safeAttr = escLiveHtml(name);
+        const activeBg = isListener ? '#475569' : '#16a34a';
+        const activeBorder = isListener ? '#334155' : '#15803d';
+        return '<button type="button" data-member-name="' + safeAttr + '" onclick="adminForceToggleFixedMember(this)" ' +
+          'style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer; -webkit-appearance:none; touch-action:manipulation; ' +
+          (isPresent
+            ? ('background:' + activeBg + '; color:#ffffff; border:1px solid ' + activeBorder + ';')
+            : 'background:#ffffff; color:#334155; border:1px solid #cbd5e1;') + '">' +
+          (isPresent ? '✓ ' : '') + (isListener ? '🎧 ' : '🎤 ') + safeAttr + '</button>';
+      };
+
       if (fixedWrap) {
-        fixedWrap.innerHTML = liveFixedMembers.length ? liveFixedMembers.map(name => {
-          const isPresent = presentSet.has(name);
-          const safeAttr = escLiveHtml(name);
-          return '<button type="button" data-member-name="' + safeAttr + '" onclick="adminForceToggleFixedMember(this)" ' +
-            'style="padding:5px 11px; border-radius:999px; font-size:12px; font-weight:800; cursor:pointer; -webkit-appearance:none; touch-action:manipulation; ' +
-            (isPresent
-              ? 'background:#16a34a; color:#ffffff; border:1px solid #15803d;'
-              : 'background:#ffffff; color:#334155; border:1px solid #cbd5e1;') + '">' +
-            (isPresent ? '✓ ' : '') + safeAttr + '</button>';
-        }).join('') : '<span style="font-size:11.5px;color:#94a3b8;">등록된 고정멤버가 없습니다.</span>';
+        const speakerFixed = liveFixedMembers.filter(name => !isListenerZoneMember(name));
+        const listenerFixed = liveFixedMembers.filter(name => isListenerZoneMember(name));
+        if (!liveFixedMembers.length) {
+          fixedWrap.innerHTML = '<span style="font-size:11.5px;color:#94a3b8;">등록된 고정멤버가 없습니다.</span>';
+        } else {
+          let htmlOut = '<div style="width:100%;display:flex;flex-direction:column;gap:6px;">';
+          htmlOut += '<div><div style="font-size:11px;font-weight:800;color:#14532d;margin-bottom:4px;">🎤 스피커 파트 (Speaker · 동일 적용)</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+            (speakerFixed.length ? speakerFixed.map(buildAdminFixedBtn).join('') : '<span style="font-size:11px;color:#94a3b8;">없음</span>') +
+            '</div></div>';
+          htmlOut += '<div><div style="font-size:11px;font-weight:800;color:#334155;margin-bottom:4px;">🎧 리스너 파트 (Listener · 동일 적용)</div><div style="display:flex;flex-wrap:wrap;gap:6px;">' +
+            (listenerFixed.length ? listenerFixed.map(buildAdminFixedBtn).join('') : '<span style="font-size:11px;color:#94a3b8;">없음</span>') +
+            '</div></div>';
+          htmlOut += '</div>';
+          fixedWrap.innerHTML = htmlOut;
+        }
       }
 
       if (cntEl) cntEl.textContent = liveAttendees.length;
       if (chipsWrap) {
         chipsWrap.innerHTML = liveAttendees.length ? liveAttendees.map(a => {
+          const isListener = isListenerZoneMember(a && a.name);
           const isFixed = a.type === '고정멤버' || LIVE_FIXED_SET.has(a.name);
           const safeAttr = escLiveHtml(a.name);
-          return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:' + (isFixed ? '#eef2ff' : '#fef3c7') + ';color:' + (isFixed ? '#3730a3' : '#92400e') + ';border:1px solid ' + (isFixed ? '#c7d2fe' : '#fde68a') + ';">' +
-            safeAttr + ' <span style="font-size:10px;opacity:0.8;">(' + (isFixed ? '고정' : '신규') + ')</span>' +
+          const partTag = isListener ? '리스너·' : '스피커·';
+          const bg = isListener ? '#f1f5f9' : (isFixed ? '#eef2ff' : '#fef3c7');
+          const fg = isListener ? '#334155' : (isFixed ? '#3730a3' : '#92400e');
+          const bd = isListener ? '#cbd5e1' : (isFixed ? '#c7d2fe' : '#fde68a');
+          return '<span style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:700;background:' + bg + ';color:' + fg + ';border:1px solid ' + bd + ';">' +
+            safeAttr + ' <span style="font-size:10px;opacity:0.8;">(' + partTag + (isFixed ? '고정' : '신규') + ')</span>' +
             '<button type="button" data-remove-name="' + safeAttr + '" onclick="adminForceRemoveMemberBtn(this)" style="border:none;background:none;color:#e11d48;font-weight:900;cursor:pointer;padding:0 3px;font-size:12px;" title="관리자 강제 삭제">✕</button></span>';
         }).join('') : '<span style="font-size:11.5px;color:#94a3b8;">출석 등록된 인원이 없습니다.</span>';
       }
@@ -3815,8 +3853,42 @@ Used before a clause to connect a figurative or hypothetical situation.
       b.style.color = isErr ? '#991b1b' : '#166534';
     }
 
+    const KR_075_LISTENER_ZONE_NAMES = new Set(['수민', 'olyvia']);
+
+    function isListenerZoneMember(name) {
+      const nm = String(name || '').trim().toLowerCase();
+      if (!nm) return false;
+      const lang = String(LIVE_SONG_LANG || 'KR').toUpperCase();
+      const noNum = parseInt(String(LIVE_SONG_NO || '0').replace(/D/g, ''), 10) || 0;
+      if (lang === 'KR' && noNum === 75 && KR_075_LISTENER_ZONE_NAMES.has(nm)) {
+        return true;
+      }
+      return false;
+    }
+
+    function getEffectiveMemberFirstDateInHtml(name) {
+      const targetLower = String(name || '').trim().toLowerCase();
+      const meta = LIVE_MEMBERS_META.find(m => m && String(m.name || '').trim().toLowerCase() === targetLower);
+      const explicit = meta ? normalizeLiveDateYYYYMMDD(meta.firstDate) : '';
+      if (explicit) return explicit;
+      let earliest = '';
+      (Array.isArray(liveAttHistory) ? liveAttHistory : []).forEach(s => {
+        const atts = Array.isArray(s && s.attendees) ? s.attendees : [];
+        if (atts.some(a => String(a || '').trim().toLowerCase() === targetLower)) {
+          const d = normalizeLiveDateYYYYMMDD(s && s.date);
+          if (d && (!earliest || d < earliest)) earliest = d;
+        }
+      });
+      if (!earliest && liveAttendees.some(a => String((a && a.name) || '').trim().toLowerCase() === targetLower)) {
+        earliest = normalizeLiveDateYYYYMMDD(liveSongDate);
+      }
+      return earliest || '-';
+    }
+
     function renderLiveAttendanceUI() {
       const chipsWrap = document.getElementById('live-attendees-chips');
+      const listenerWrap = document.getElementById('live-listener-zone-chips');
+      const listenerCntEl = document.getElementById('live-listener-count');
       const cntEl = document.getElementById('live-att-count');
       if (!chipsWrap) return;
 
@@ -3824,6 +3896,12 @@ Used before a clause to connect a figurative or hypothetical situation.
       const presentSet = new Set(liveAttendees.map(a => a.name));
       document.querySelectorAll('.live-member-btn').forEach(btn => {
         const nm = btn.getAttribute('data-member-name');
+        const isListener = isListenerZoneMember(nm);
+        if (isListener) {
+          btn.style.display = 'none';
+          return;
+        }
+        btn.style.display = '';
         if (presentSet.has(nm)) {
           btn.style.background = '#16a34a';
           btn.style.color = '#ffffff';
@@ -3835,15 +3913,32 @@ Used before a clause to connect a figurative or hypothetical situation.
         }
       });
 
+      const listenerItems = liveAttendees.filter(a => isListenerZoneMember(a && a.name));
+      if (listenerCntEl) listenerCntEl.textContent = listenerItems.length;
+      if (listenerWrap) {
+        listenerWrap.innerHTML = listenerItems.length ? listenerItems.map(a => {
+          var safeAttr = a.name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+          var safeText = a.name.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+          return '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;">' +
+            '🎧 ' + safeText +
+            '<button type="button" data-remove-name="' + safeAttr + '" onclick="removeLiveMemberBtn(this)" style="border:none;background:none;color:#e11d48;font-weight:800;cursor:pointer;padding:0 2px;' + (lockInfo.locked ? 'opacity:0.4;' : '') + '">✕</button></span>';
+        }).join('') : '<span style="font-size:11.5px;color:#94a3b8;">리스너존 이동 인원 없음</span>';
+      }
+
       if (cntEl) cntEl.textContent = liveAttendees.length;
       const headerCntEl = document.getElementById('header-att-count');
       if (headerCntEl) headerCntEl.textContent = liveAttendees.length;
       chipsWrap.innerHTML = liveAttendees.length ? liveAttendees.map(a => {
+        const isListener = isListenerZoneMember(a && a.name);
         const isFixed = a.type === '고정멤버' || LIVE_FIXED_SET.has(a.name);
         var safeAttr = a.name.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         var safeText = a.name.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-        return '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:' + (isFixed ? '#eef2ff' : '#fef3c7') + ';color:' + (isFixed ? '#3730a3' : '#92400e') + ';border:1px solid ' + (isFixed ? '#c7d2fe' : '#fde68a') + ';">' +
-          safeText + ' <span style="font-size:10px;opacity:0.8;">(' + (isFixed ? '고정/Reg' : '신규/Guest') + ')</span>' +
+        const badgeBg = isListener ? '#f1f5f9' : (isFixed ? '#eef2ff' : '#fef3c7');
+        const badgeColor = isListener ? '#334155' : (isFixed ? '#3730a3' : '#92400e');
+        const badgeBorder = isListener ? '#cbd5e1' : (isFixed ? '#c7d2fe' : '#fde68a');
+        const roleLabel = isListener ? '리스너/Listener' : (isFixed ? '스피커·고정/Reg' : '스피커·신규/Guest');
+        return '<span style="display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700;background:' + badgeBg + ';color:' + badgeColor + ';border:1px solid ' + badgeBorder + ';">' +
+          safeText + ' <span style="font-size:10px;opacity:0.8;">(' + roleLabel + ')</span>' +
           '<button type="button" data-remove-name="' + safeAttr + '" onclick="removeLiveMemberBtn(this)" style="border:none;background:none;color:#e11d48;font-weight:800;cursor:pointer;padding:0 2px;' + (lockInfo.locked ? 'opacity:0.4;' : '') + '">✕</button></span>';
       }).join('') : '<span style="font-size:12px;color:#94a3b8;">아직 출석 등록된 인원이 없습니다. (No attendees yet.)</span>';
       renderAllPresenterSelects();
@@ -4001,12 +4096,15 @@ Used before a clause to connect a figurative or hypothetical situation.
         const count = countMap[name];
         const rate = totalSessions > 0 ? Math.round((count / totalSessions) * 1000) / 10 : 0;
         const meta = metaMap[name.toLowerCase()] || {};
-        const firstDate = meta.firstDate || '9999-12-31';
+        const effDate = getEffectiveMemberFirstDateInHtml(name);
+        const sortJoinDate = effDate !== '-' ? effDate : (meta.firstDate || '9999-12-31');
+        const zone = isListenerZoneMember(name) ? 'listener' : 'speaker';
         return {
           name,
+          zone,
           icon: meta.icon || '',
-          firstDate: firstDate === '9999-12-31' ? '-' : firstDate,
-          sortJoinDate: firstDate,
+          firstDate: effDate,
+          sortJoinDate,
           count,
           totalSessions,
           rate
@@ -4048,8 +4146,10 @@ Used before a clause to connect a figurative or hypothetical situation.
       const container = document.getElementById('live-attendance-rank-section');
       if (!container) return;
       const { totalSessions, list, refDate } = computeLiveAttendanceRank();
-      const top3 = list.slice(0, 3);
-      const restRanks = list.slice(3);
+      const speakerList = list.filter(m => m.zone !== 'listener');
+      const listenerList = list.filter(m => m.zone === 'listener');
+      const top3 = speakerList.slice(0, 3);
+      const restRanks = speakerList.slice(3);
 
       const renderAvatar = (m, sizePx) => {
         if (m.icon) {
@@ -4114,10 +4214,29 @@ Used before a clause to connect a figurative or hypothetical situation.
               : ' <span style="display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-size:10.5px;">📦 내장 기준 (시트 스크립트 업데이트 시 실시간 누적)</span>')
             : '') +
         '</div>' +
+        '<div style="font-size:12px;font-weight:800;color:#14532d;margin:4px 0 6px 0;">🎤 스피커 파트 랭킹 (Speaker Part · ' + speakerList.length + '명)</div>' +
         '<div class="print-block att-podium-grid" style="display:grid;grid-template-columns:repeat(3, 1fr);gap:10px;margin-bottom:10px;break-inside:avoid;page-break-inside:avoid;">' +
           podiumHtml +
         '</div>' +
-        restHtml;
+        restHtml +
+        (listenerList.length ? (
+          '<div style="margin-top:12px;padding:10px 12px;border-radius:10px;background:#f8fafc;border:1px solid #cbd5e1;border-left:4px solid #475569;">' +
+            '<div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:6px;">🎧 리스너 파트 (Listener Part · ' + listenerList.length + '명)</div>' +
+            '<table style="width:100%;border-collapse:collapse;font-size:12px;"><tbody>' +
+              listenerList.map(m => (
+                '<tr style="border-bottom:1px solid #e2e8f0;">' +
+                  '<td style="padding:6px;width:74px;font-weight:700;text-align:center;">' + escLiveHtml(m.rankLabel) + '</td>' +
+                  '<td style="padding:6px;display:flex;align-items:center;gap:8px;">' +
+                    renderAvatar(m, 26) +
+                    '<strong>' + escLiveHtml(m.name) + '</strong>' +
+                    '<span style="color:#64748b;font-size:11px;">(가입 ' + escLiveHtml(m.firstDate) + ')</span>' +
+                  '</td>' +
+                  '<td style="padding:6px;text-align:right;">' + m.count + '/' + m.totalSessions + '회 (<strong>' + m.rate + '%</strong>)</td>' +
+                '</tr>'
+              )).join('') +
+            '</tbody></table>' +
+          '</div>'
+        ) : '');
     }
 
     async function syncAttendanceToSheet(action, name, type) {
@@ -4339,7 +4458,8 @@ Used before a clause to connect a figurative or hypothetical situation.
       const attendedNames = [];
       liveAttendees.forEach(a => {
         const nm = String((a && a.name) || '').trim();
-        if (nm && attendedNames.indexOf(nm) < 0) attendedNames.push(nm);
+        if (!nm || isListenerZoneMember(nm)) return;
+        if (attendedNames.indexOf(nm) < 0) attendedNames.push(nm);
       });
 
       const locked = isPresenterLocked();
