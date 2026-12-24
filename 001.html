@@ -1253,6 +1253,36 @@ style="background:#0284c7; color:#ffffff; border:none; border-radius:999px; padd
 </div>
 </div>
 </div>
+<!-- Duplicate Member Name Detailed Yes/No Selection Modal -->
+<div id="live-dup-name-modal" class="no-print" onclick="if(event.target===this) closeDuplicateNameModal()"
+style="display:none; position:fixed; inset:0; z-index:10025; background:rgba(15,23,42,0.68); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); padding:14px; align-items:center; justify-content:center;">
+<div class="pretty-notice-card" style="background:#ffffff; color:#1e293b; width:100%; max-width:460px; border-radius:20px; overflow:hidden; box-shadow:0 24px 60px rgba(15,23,42,0.42); border:1px solid #cbd5e1;">
+<div style="background:linear-gradient(135deg,#d97706,#ea580c); color:#ffffff; padding:14px 17px; display:flex; align-items:center; justify-content:space-between; gap:10px;">
+<div>
+<div style="font-size:15px; font-weight:900;">⚠️ 동일한 이름이 이미 등록되어 있습니다</div>
+<div style="font-size:11px; color:#ffedd5; font-weight:700; margin-top:2px;">Duplicate Name Found · Please Choose Yes or No</div>
+</div>
+<button type="button" onclick="closeDuplicateNameModal()" style="background:rgba(255,255,255,0.2); color:#ffffff; border:1px solid rgba(255,255,255,0.35); border-radius:999px; width:30px; height:30px; font-size:13px; font-weight:900; cursor:pointer; flex-shrink:0; -webkit-appearance:none; touch-action:manipulation;">✕</button>
+</div>
+<div style="padding:15px 17px 17px 17px; font-size:12.5px; line-height:1.55;">
+<div id="dup-name-question-kr" style="font-size:14px; font-weight:900; color:#0f172a; margin-bottom:4px;"></div>
+<div id="dup-name-question-en" style="font-size:11.5px; font-weight:700; color:#475569; margin-bottom:12px;"></div>
+<div style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;">
+<button type="button" onclick="confirmDuplicateNameChoice('yes')" style="text-align:left; width:100%; padding:11px 13px; border-radius:14px; border:2px solid #16a34a; background:linear-gradient(135deg,#f0fdf4,#dcfce7); color:#14532d; cursor:pointer; -webkit-appearance:none; touch-action:manipulation; box-shadow:0 2px 8px rgba(22,163,74,0.14);">
+<div id="dup-yes-title" style="font-size:13px; font-weight:900; color:#15803d; margin-bottom:4px;"></div>
+<div id="dup-yes-desc" style="font-size:11.5px; font-weight:700; color:#166534; line-height:1.5;"></div>
+</button>
+<button type="button" onclick="confirmDuplicateNameChoice('no')" style="text-align:left; width:100%; padding:11px 13px; border-radius:14px; border:2px solid #2563eb; background:linear-gradient(135deg,#eff6ff,#dbeafe); color:#1e3a8a; cursor:pointer; -webkit-appearance:none; touch-action:manipulation; box-shadow:0 2px 8px rgba(37,99,235,0.14);">
+<div id="dup-no-title" style="font-size:13px; font-weight:900; color:#1d4ed8; margin-bottom:4px;"></div>
+<div id="dup-no-desc" style="font-size:11.5px; font-weight:700; color:#1e40af; line-height:1.5;"></div>
+</button>
+</div>
+<button type="button" onclick="closeDuplicateNameModal()" style="width:100%; padding:8px 12px; border-radius:10px; border:1px solid #cbd5e1; background:#f8fafc; color:#475569; font-size:12px; font-weight:800; cursor:pointer; -webkit-appearance:none; touch-action:manipulation;">
+✕ 취소 — 이름 다시 입력하기 (Cancel &amp; Edit Name)
+</button>
+</div>
+</div>
+</div>
 <!-- Pretty Bilingual Party Status & Permission Notice Modal -->
 <div id="live-pretty-notice-modal" class="no-print" onclick="if(event.target===this) closePrettyNoticeModal()"
 style="display:none; position:fixed; inset:0; z-index:10020; background:rgba(15,23,42,0.62); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); padding:16px; align-items:center; justify-content:center;">
@@ -1350,62 +1380,87 @@ Kidung
 
 <div style="margin-top:8px; display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:7px;">
 
-<a href="https://youtu.be/CYeiTNwor0E?si=VLCKNKgcVGB3rY0e" target="_blank" class="sheet-pill-badge" style="display:inline-flex; align-items:center; gap:4px; background:#dc2626; color:#ffffff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px; box-shadow:0 1px 3px rgba(220,38,38,0.28);">
+<a id="yt-main-play-link" href="https://youtu.be/CYeiTNwor0E?si=VLCKNKgcVGB3rY0e" target="_blank" rel="noopener" onclick="return onMainYoutubeBtnClick(event, 'main')" class="sheet-pill-badge" style="display:inline-flex; align-items:center; gap:4px; background:#dc2626; color:#ffffff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px; box-shadow:0 1px 3px rgba(220,38,38,0.28); cursor:pointer;">
 ▶ 학습곡 YouTube 듣기 (Study Song)
 </a>
-<button type="button" onclick="toggleOverseasYtBypass('main')" class="no-print" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#1e293b;color:#ffffff;border:none;font-weight:700;font-size:11.5px;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">
-🌐 해외 우회 (Bypass)
+<select id="yt-main-open-mode" class="no-print" onchange="onYtMainOpenModeChange(this.value)" title="학습곡 YouTube 버튼 재생 방식 선택 (기본: 새창 열기 / Select YouTube playback mode)" style="padding:5px 9px; border-radius:999px; border:1.5px solid #fca5a5; background:#fff1f2; color:#991b1b; font-size:11px; font-weight:800; cursor:pointer; -webkit-appearance:menulist;">
+<option value="newtab" selected>↗️ 새창 열기 (New Tab)</option>
+<option value="embed">📺 화면내 재생 (In-Page)</option>
+</select>
+<button type="button" onclick="toggleOverseasYtBypass('main')" class="no-print" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#1e293b;color:#ffffff;border:none;font-weight:700;font-size:11.5px;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;" title="지역 제한·오류 시 화면내 우회 임베드(nocookie) 재생 (Play inline via region-bypass embed)">
+🌐 해외 우회 재생 (Region-Bypass)
 </button>
 
 
-<label class="no-print" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#f8fafc;color:#1e293b;border:1.5px solid #cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="체크하면 HTML 창을 내리거나 다른 탭·앱으로 전환해도 해외 우회 재생 음악이 계속 재생됩니다 (기본: 미체크 / Default: Unchecked)">
+<label class="no-print" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#f8fafc;color:#1e293b;border:1.5px solid #cbd5e1;font-size:11.5px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="PC 탭 전환 시 재생 유지 · 모바일은 YouTube/OS 정책상 앱 전환 시 일시정지될 수 있어 해결 안내를 표시합니다 (기본: 미체크)">
 <input type="checkbox" id="yt-bypass-bg-play-chk" onchange="onYtBypassBgPlayToggle(this.checked)" style="width:14px;height:14px;accent-color:#4f46e5;cursor:pointer;margin:0;" />
 <span>창이 바뀌어도 계속재생 (Keep Playing)</span>
 </label>
+<label class="no-print" style="display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:#f0fdfa;color:#115e59;border:1.5px solid #99f6e4;font-size:11px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="선택사항: Tandem과 함께 보는 안드로이드 분할/팝업 화면 도구 및 상단 미니 고정 옵션 표시 (기본: 미체크)">
+<input type="checkbox" id="yt-android-popup-chk" onchange="onYtAndroidPopupOptionToggle(this.checked)" style="width:13px;height:13px;accent-color:#0d9488;cursor:pointer;margin:0;" />
+<span>📱 안드로이드 팝업/분할 (선택)</span>
+</label>
 </div>
 
-<div id="yt-overseas-bypass-panel" class="no-print" style="display:none;width:100%;margin-top:8px;padding:11px 13px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;text-align:left;">
+<div id="yt-overseas-bypass-panel" class="no-print" style="display:none;width:100%;margin-top:8px;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;border:1px solid #334155;text-align:left;box-sizing:border-box;">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-<span id="yt-bypass-title" style="font-size:12.5px;font-weight:800;color:#fde047;">🌐 해외 시청 우회 플레이어 (Overseas Bypass Player)</span>
-<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:11px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="HTML 창을 내리거나 다른 탭으로 전환해도 계속 재생 (기본: 미체크)">
+<span id="yt-bypass-title" style="font-size:12.5px;font-weight:800;color:#fde047;">🌐 해외 우회 재생 (Region-Bypass Player)</span>
+<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#1e293b;color:#e2e8f0;border:1px solid #475569;font-size:10.5px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="창 전환 시 재생 유지 (기본: 미체크)">
 <input type="checkbox" id="yt-bypass-bg-play-panel-chk" onchange="onYtBypassBgPlayToggle(this.checked)" style="width:13px;height:13px;accent-color:#34d399;cursor:pointer;margin:0;" />
-<span>창이 바뀌어도 계속재생</span>
+<span>계속재생</span>
 </label>
-<button type="button" onclick="openYtBypassPopoutWindow()" style="padding:4px 9px;border-radius:6px;background:#0f766e;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;" title="별도의 작은 미니 플레이어 창으로 분리해 창을 내려도 계속 재생 (Detach mini-player window)">🪟 미니창 분리 (Pop-out)</button>
-<a id="yt-bypass-search-link" href="#" target="_blank" rel="noopener" style="padding:4px 10px;border-radius:6px;background:#2563eb;color:#fff;text-decoration:none;font-size:11px;font-weight:700;">🔍 제목 검색 (Search Title)</a>
-<button type="button" id="yt-bypass-copy-title-btn" onclick="copyYtBypassTitle(this)" style="padding:4px 10px;border-radius:6px;background:#4f46e5;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;" title="현재 곡 제목과 가수명을 복사합니다 (Copy Song Title &amp; Artist)">📋 제목 복사 (Copy Title)</button>
-<button type="button" onclick="toggleOverseasYtBypass()" style="padding:4px 10px;border-radius:6px;background:#334155;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">✕ 닫기 (Close)</button>
+<label style="display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:#134e4a;color:#ccfbf1;border:1px solid #2dd4bf;font-size:10.5px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;" title="선택사항: 안드로이드 팝업/분할 보기 보조 도구 표시 (기본: 미체크)">
+<input type="checkbox" id="yt-android-popup-panel-chk" onchange="onYtAndroidPopupOptionToggle(this.checked)" style="width:13px;height:13px;accent-color:#2dd4bf;cursor:pointer;margin:0;" />
+<span>📱 팝업/분할</span>
+</label>
+<a id="yt-bypass-search-link" href="#" target="_blank" rel="noopener" style="padding:4px 9px;border-radius:6px;background:#2563eb;color:#fff;text-decoration:none;font-size:11px;font-weight:700;">🔍 제목 검색 (Search Title)</a>
+<button type="button" id="yt-bypass-copy-title-btn" onclick="copyYtBypassTitle(this)" style="padding:4px 9px;border-radius:6px;background:#4f46e5;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;" title="현재 곡 제목과 가수명을 복사합니다 (Copy Song Title &amp; Artist)">📋 제목 복사 (Copy Title)</button>
+<button type="button" id="yt-bypass-guide-toggle-btn" onclick="toggleYtBypassDetailGuide()" style="padding:4px 9px;border-radius:6px;background:#d97706;color:#fff;border:none;font-size:11px;font-weight:800;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">📖 상세안내 보기 ▾</button>
+<button type="button" onclick="toggleOverseasYtBypass()" style="padding:4px 9px;border-radius:6px;background:#334155;color:#fff;border:none;font-size:11px;font-weight:700;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">✕ 닫기</button>
 </div>
 </div>
 <div id="yt-bypass-frame-wrap" style="position:relative;width:100%;padding-top:56.25%;background:#020617;border-radius:8px;overflow:hidden;"></div>
-<div id="yt-bypass-bg-status" style="margin-top:8px;padding:6px 10px;border-radius:8px;background:rgba(148,163,184,0.14);border:1px solid #475569;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.45;">
-⏸️ 기본 모드 (미체크) · 창을 내리거나 다른 탭으로 이동하면 일시정지됩니다 (Default: Pauses when window hidden)
+<div id="yt-bypass-bg-status" style="margin-top:7px;padding:6px 10px;border-radius:8px;background:rgba(148,163,184,0.14);border:1px solid #475569;font-size:11px;font-weight:700;color:#cbd5e1;line-height:1.45;">
+⏸️ 기본 모드 (미체크) · 창을 내리거나 다른 탭으로 이동하면 일시정지됩니다 (Default: Pauses when hidden)
 </div>
-<div style="margin-top:8px;padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;font-size:11.5px;color:#e2e8f0;line-height:1.6;">
+<div id="yt-android-popup-bar" style="display:none;margin-top:7px;padding:8px 10px;border-radius:9px;background:#134e4a;border:1px solid #2dd4bf;color:#f0fdfa;font-size:11px;line-height:1.5;">
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+<span style="font-weight:900;color:#5eead4;">📱 Tandem 동시 시청 · 안드로이드 팝업/분할 도구 (Optional)</span>
+<div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+<button type="button" id="yt-pin-mini-btn" onclick="toggleYtBypassStickyPin()" style="padding:3px 9px;border-radius:6px;background:#0f766e;color:#fff;border:1px solid #5eead4;font-size:10.5px;font-weight:800;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">📌 상단 미니 고정 (Pin)</button>
+<button type="button" onclick="openYtBypassPopoutWindow()" style="padding:3px 9px;border-radius:6px;background:#1e293b;color:#e2e8f0;border:1px solid #64748b;font-size:10.5px;font-weight:800;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;">🪟 PC 미니창 분리 (Pop-out)</button>
+</div>
+</div>
+<div style="color:#ccfbf1;">• <strong>안드로이드(Tandem+HTML 동시 보기):</strong> 최근 앱 버튼 → 브라우저 아이콘 길게 누르기 → <strong>[분할 화면]</strong> 또는 <strong>[팝업 화면]</strong> 선택 후 아래/배경에 Tandem을 열면 음악이 끊기지 않습니다. <em>(웹 코드로 OS 팝업창을 자동 실행할 수는 없으므로 기기에서 1회 선택해 주세요.)</em></div>
+<div style="color:#99f6e4;font-size:10.5px;">• <strong>Android (Tandem + HTML):</strong> Open Recents → tap &amp; hold browser icon → choose <strong>Split screen</strong> or <strong>Pop-up view</strong> with Tandem. (OS pop-up cannot be forced by web code.)</div>
+</div>
+<div id="yt-bypass-detail-guide" style="display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:#1e293b;border:1px solid #334155;font-size:11.5px;color:#e2e8f0;line-height:1.6;">
 <div style="font-weight:900;color:#fde047;margin-bottom:6px;font-size:12px;">
-📖 지역 제한·차단 시 구체적 해결 방법 (How to Fix Region-Blocked / Playback Errors)
+📖 지역 제한·차단 및 모바일 앱 전환 시 상세 해결 안내 (Detailed Playback &amp; Region-Bypass Guide)
 </div>
 <div style="display:flex;flex-direction:column;gap:6px;">
 <div style="padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);border-left:3px solid #38bdf8;">
-<div style="font-weight:800;color:#7dd3fc;">1️⃣ nocookie 임베드 재생 (현재 화면 · Step 1: Use nocookie Embed)</div>
-<div>• 일반 YouTube 링크에서 앱 오류·로그인 요구·일부 차단이 발생할 때, 먼저 위 플레이어의 <strong>▶ 재생 버튼</strong>을 눌러 <code>youtube-nocookie.com</code> 전용 임베드로 페이지 안에서 바로 들어보세요.</div>
-<div style="color:#94a3b8;font-size:10.5px;">This player uses YouTube's official privacy-enhanced embed (<code>youtube-nocookie.com</code>). Tap ▶ above first to play directly inside this page.</div>
+<div style="font-weight:800;color:#7dd3fc;">1️⃣ nocookie 화면내 우회 재생 (Step 1: Inline nocookie Embed)</div>
+<div>• 일반 YouTube 링크에서 앱 오류·로그인 요구·일부 차단이 발생할 때, <strong>[🌐 해외 우회 재생]</strong>을 눌러 위 플레이어의 <strong>▶ 재생 버튼</strong>으로 페이지 안에서 바로 들어보세요.</div>
+<div style="color:#94a3b8;font-size:10.5px;">Uses YouTube's privacy-enhanced embed (<code>youtube-nocookie.com</code>) directly inside this page.</div>
 </div>
 <div style="padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);border-left:3px solid #60a5fa;">
 <div style="font-weight:800;color:#93c5fd;">2️⃣ [🔍 제목 검색] / [📋 제목 복사]로 대체 영상 찾기 (Step 2: Search or Copy Title)</div>
-<div>• <em>"업로더가 해당 국가에서 시청할 수 없도록 설정했습니다"</em> 또는 <em>"퍼가기 금지"</em>가 뜨면, 위 <strong>[🔍 제목 검색 (Search Title)]</strong> 또는 <strong>[📋 제목 복사 (Copy Title)]</strong>로 YouTube 앱에 붙여넣어 <strong>공식 음원(Topic) · 가사 영상(Lyrics) · 라이브(Live)</strong> 중 내 지역에서 열리는 영상을 재생하세요.</div>
-<div style="color:#94a3b8;font-size:10.5px;">If blocked by country or embedding rules, tap <strong>[🔍 Search Title]</strong> or <strong>[📋 Copy Title]</strong> to paste into the YouTube app and pick an available Topic, Lyrics, or Live upload.</div>
+<div>• <em>"해당 국가에서 시청 불가"</em> 또는 <em>"퍼가기 금지"</em>가 뜨면, 위 <strong>[🔍 제목 검색]</strong> 또는 <strong>[📋 제목 복사]</strong>로 YouTube 앱에 붙여넣어 <strong>공식 음원(Topic) · 가사(Lyrics) · 라이브(Live)</strong> 중 내 지역에서 열리는 영상을 재생하세요.</div>
+<div style="color:#94a3b8;font-size:10.5px;">If blocked by country/embed rules, use <strong>[Search Title]</strong> or <strong>[Copy Title]</strong> and pick an available Topic, Lyrics, or Live upload.</div>
 </div>
 <div style="padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);border-left:3px solid #a78bfa;">
 <div style="font-weight:800;color:#c4b5fd;">3️⃣ VPN 켜고 새로고침 (Step 3: Enable VPN &amp; Reload)</div>
-<div>• 국가 전체에서 음원이 차단된 경우, 기기에서 <strong>VPN 앱</strong>(예: 한국·미국·일본 등 재생 허용 서버)을 켠 뒤 페이지를 새로고침하거나 <strong>[🌐 해외 우회 (Bypass)]</strong> 버튼을 다시 눌러 시청하세요.</div>
-<div style="color:#94a3b8;font-size:10.5px;">If the track is blocked nationwide, turn on a <strong>VPN app</strong> (e.g., Korea / US / Japan server), then reload this page or tap <strong>[🌐 Bypass]</strong> again.</div>
+<div>• 국가 전체에서 음원이 차단된 경우, 기기에서 <strong>VPN 앱</strong>(한국·미국·일본 등 허용 서버)을 켠 뒤 새로고침하거나 <strong>[🌐 해외 우회 재생]</strong>을 다시 눌러 시청하세요.</div>
+<div style="color:#94a3b8;font-size:10.5px;">If blocked nationwide, turn on a VPN (e.g., Korea / US / Japan server) and reload.</div>
 </div>
 <div style="padding:6px 9px;border-radius:8px;background:rgba(15,23,42,0.75);border-left:3px solid #34d399;">
-<div style="font-weight:800;color:#6ee7b7;">4️⃣ 창이 바뀌어도 계속재생 (Step 4: Keep Playing When Switching Windows)</div>
-<div>• <strong>[창이 바뀌어도 계속재생]</strong>을 체크하면 HTML 창을 내리거나 다른 탭을 볼 때도 음악이 멈추지 않도록 유지합니다. PC에서는 <strong>[🪟 미니창 분리]</strong>로 별도 창 재생이 가능하며, 모바일에서 화면 전환 시 멈추면 알림창·제어센터의 <strong>▶</strong> 버튼을 누르거나 브라우저 <strong>'데스크톱 사이트'</strong> 모드를 켜 주세요.</div>
-<div style="color:#94a3b8;font-size:10.5px;">Check <strong>[Keep Playing]</strong> to keep audio playing when minimizing or switching tabs. On PC you can also use <strong>[Pop-out]</strong>; on mobile, tap ▶ in notifications/Control Center or enable "Desktop site" if the OS pauses playback.</div>
+<div style="font-weight:800;color:#6ee7b7;">4️⃣ 휴대폰에서 Tandem 등 다른 앱으로 전환 시 음악 끊김 해결 (Step 4: Mobile App Switching &amp; Tandem)</div>
+<div>• <strong>안내:</strong> YouTube 정책과 휴대폰 OS(Android/iOS) 보안 제한으로 인해, 일반 브라우저에서 다른 앱(Tandem 등)으로 완전히 화면을 전환하면 HTML 내 YouTube 재생은 코드만으로 강제 유지할 수 없어 일시정지됩니다.</div>
+<div>• <strong>가장 확실한 해결법 ① (Android/iPhone 공통 · 추천):</strong> 무료 <strong>Brave 브라우저</strong> 또는 <strong>삼성 인터넷(Android)</strong> 설정에서 <strong>'백그라운드 재생'</strong>을 켜고 HTML을 열면 Tandem으로 넘어가도 끊기지 않습니다.</div>
+<div>• <strong>해결법 ② (Android 동시 화면):</strong> 위 <strong>[📱 안드로이드 팝업/분할 (선택)]</strong>을 켜고 기기의 <strong>분할 화면 / 팝업 화면</strong>으로 Tandem과 HTML을 함께 띄우면 100% 끊김 없이 동시에 볼 수 있습니다.</div>
+<div style="color:#94a3b8;font-size:10.5px;">Due to YouTube &amp; mobile OS limits, switching fully to another app (like Tandem) pauses embedded YouTube audio. Best workarounds: (1) Enable "Background Play" in Brave (iOS/Android) or Samsung Internet (Android), or (2) Use Android Split-Screen / Pop-up View alongside Tandem.</div>
 </div>
 </div>
 </div>
@@ -3430,7 +3485,7 @@ Used before a clause to connect a figurative or hypothetical situation.
 </select>
 </div>
 <div class="att-rule-box" data-pdf-keep-with-next="true" style="font-size:11.5px; font-weight:700; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
-📌 [한국어 (Korean)] 출석률 랭킹은 73번째 노래(No.073)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (KR ranking from Song #073)
+📌 [인도네시아어 (Indonesian)] 출석률 랭킹은 1번째 노래(No.001)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (ID ranking from Song #001)
 </div>
 <div class="print-block att-podium-grid" data-pdf-atomic="att-podium" style="display:grid; grid-template-columns:repeat(1, 1fr); gap:10px; margin-bottom:10px; break-inside:avoid; page-break-inside:avoid;">
 
@@ -4329,8 +4384,8 @@ const LIVE_MEMBERS_META = [];
 let liveRankPeriod = "ALL";
 let liveRankShowAll = false;
 const LIVE_SONG_TITLE = "Kidung";
-const LIVE_ADMIN_PW_SALT = "sal_001_2lr740lu";
-const LIVE_ADMIN_PW_HASH = "73e319bc73b380c8fde81075110d66a7b60b9840fc7478a410f7b046fa4150af";
+const LIVE_ADMIN_PW_SALT = "sal_001_eni50f8z";
+const LIVE_ADMIN_PW_HASH = "a4b45f81cb3948818a9edb08484552f6b5a8582a7ca89b0e4cce057077a69248";
 const LIVE_ADMIN_GLOBAL_SALT = "salvador_global_admin_v1";
 const LIVE_ADMIN_GLOBAL_HASH = "0b0431afde66db0fcf2487d21788ce98a43d6ca9573adb958d772c4ec5dca54f";
 const LIVE_ADMIN_AUTH_STORAGE_KEY = 'salvador_admin_verified_hash_v1';
@@ -4819,6 +4874,9 @@ const LIVE_YT_ORIG_QUERY = "Kidung Nabila Maharani";
 const LIVE_YT_QUERY = LIVE_YT_MAIN_QUERY || LIVE_YT_ORIG_QUERY;
 const LIVE_YT_ARTIST = "Nabila Maharani";
 let _ytBypassBgPlayEnabled = false;
+let _ytMainOpenMode = "newtab";
+let _ytAndroidPopupEnabled = false;
+let _ytStickyPinned = false;
 let _ytBypassIsOpen = false;
 let _ytBypassCurrentVid = "";
 let _ytBypassCurrentQuery = LIVE_YT_MAIN_QUERY;
@@ -4914,6 +4972,49 @@ navigator.mediaSession.playbackState = "none";
 }
 } catch (_) {}
 }
+function onYtMainOpenModeChange(val) {
+_ytMainOpenMode = (val === "embed") ? "embed" : "newtab";
+const mainBtn = document.getElementById("yt-main-play-link");
+if (mainBtn) {
+mainBtn.title = _ytMainOpenMode === "embed" ? "HTML 화면 안에서 YouTube 임베드 재생 (In-Page Embed)" : "YouTube 새창/앱으로 열기 (Open in New Tab · Default)";
+}
+}
+function onMainYoutubeBtnClick(ev, kind) {
+const sel = document.getElementById("yt-main-open-mode");
+const mode = sel ? sel.value : _ytMainOpenMode;
+if (mode !== "embed") return true;
+if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+toggleOverseasYtBypass(kind === "orig" ? "orig_std" : "main_std");
+return false;
+}
+function toggleYtBypassDetailGuide() {
+const box = document.getElementById("yt-bypass-detail-guide");
+const btn = document.getElementById("yt-bypass-guide-toggle-btn");
+if (!box) return;
+const willOpen = (box.style.display === "none" || !box.style.display);
+box.style.display = willOpen ? "block" : "none";
+if (btn) btn.textContent = willOpen ? "📖 상세안내 접기 ▴" : "📖 상세안내 보기 ▾";
+}
+function onYtAndroidPopupOptionToggle(checked) {
+_ytAndroidPopupEnabled = Boolean(checked);
+const c1 = document.getElementById("yt-android-popup-chk");
+const c2 = document.getElementById("yt-android-popup-panel-chk");
+const bar = document.getElementById("yt-android-popup-bar");
+if (c1 && c1.checked !== _ytAndroidPopupEnabled) c1.checked = _ytAndroidPopupEnabled;
+if (c2 && c2.checked !== _ytAndroidPopupEnabled) c2.checked = _ytAndroidPopupEnabled;
+if (bar) bar.style.display = _ytAndroidPopupEnabled ? "block" : "none";
+if (!_ytAndroidPopupEnabled && _ytStickyPinned) toggleYtBypassStickyPin(false);
+}
+function toggleYtBypassStickyPin(forceState) {
+const panel = document.getElementById("yt-overseas-bypass-panel");
+const btn = document.getElementById("yt-pin-mini-btn");
+if (!panel) return;
+_ytStickyPinned = (typeof forceState === "boolean") ? forceState : !_ytStickyPinned;
+panel.style.position = _ytStickyPinned ? "sticky" : "static";
+panel.style.top = _ytStickyPinned ? "6px" : "";
+panel.style.zIndex = _ytStickyPinned ? "35" : "";
+if (btn) btn.textContent = _ytStickyPinned ? "📌 미니 고정 해제 (Unpin)" : "📌 상단 미니 고정 (Pin)";
+}
 function updateYtBypassBgStatusUI() {
 const topChk = document.getElementById("yt-bypass-bg-play-chk");
 const panelChk = document.getElementById("yt-bypass-bg-play-panel-chk");
@@ -4922,12 +5023,12 @@ if (topChk && topChk.checked !== _ytBypassBgPlayEnabled) topChk.checked = _ytByp
 if (panelChk && panelChk.checked !== _ytBypassBgPlayEnabled) panelChk.checked = _ytBypassBgPlayEnabled;
 if (statusEl) {
 if (_ytBypassBgPlayEnabled) {
-statusEl.textContent = "🔊 창이 바뀌어도 계속재생 ON · 창을 내리거나 다른 탭으로 이동해도 재생을 유지합니다 (Background Play Active · PC는 [🪟 미니창 분리]도 가능)";
+statusEl.textContent = "🔊 계속재생 ON · PC 탭 전환 시 유지됩니다. 휴대폰에서 Tandem 등 다른 앱으로 넘어가면 YouTube/OS 제한으로 멈출 수 있으니 [📱 안드로이드 팝업/분할] 또는 [📖 상세안내 보기]의 Brave/삼성 인터넷 설정을 이용해 주세요.";
 statusEl.style.background = "rgba(16,185,129,0.18)";
 statusEl.style.borderColor = "#34d399";
 statusEl.style.color = "#a7f3d0";
 } else {
-statusEl.textContent = "⏸️ 기본 모드 (미체크) · HTML 창을 내리거나 다른 탭으로 이동하면 일시정지됩니다 (Default: Pauses when window is hidden)";
+statusEl.textContent = "⏸️ 기본 모드 (미체크) · HTML 창을 내리거나 다른 탭으로 이동하면 일시정지됩니다 (Default: Pauses when hidden)";
 statusEl.style.background = "rgba(148,163,184,0.14)";
 statusEl.style.borderColor = "#475569";
 statusEl.style.color = "#cbd5e1";
@@ -5003,24 +5104,34 @@ const wrap = document.getElementById("yt-bypass-frame-wrap");
 const titleEl = document.getElementById("yt-bypass-title");
 const searchEl = document.getElementById("yt-bypass-search-link");
 if (!panel || !wrap) return;
-const targetUrl = (kind === "orig" && LIVE_YT_ORIG_URL) ? LIVE_YT_ORIG_URL : LIVE_YT_MAIN_URL;
 if (!kind && panel.style.display === "block") {
 panel.style.display = "none";
 wrap.innerHTML = "";
 _ytBypassIsOpen = false;
 _ytBypassCurrentVid = "";
 _ytBypassUserPlaying = false;
+if (_ytStickyPinned) toggleYtBypassStickyPin(false);
 stopYtBgKeepAlive();
 return;
 }
+const isOrig = (kind === "orig" || kind === "orig_std");
+const isStandardEmbed = (kind === "main_std" || kind === "orig_std");
+const targetUrl = (isOrig && LIVE_YT_ORIG_URL) ? LIVE_YT_ORIG_URL : LIVE_YT_MAIN_URL;
 const vid = extractYouTubeId(targetUrl);
 _ytBypassCurrentVid = vid;
-_ytBypassCurrentQuery = (kind === "orig" ? (LIVE_YT_ORIG_QUERY || LIVE_YT_MAIN_QUERY) : (LIVE_YT_MAIN_QUERY || LIVE_YT_ORIG_QUERY));
-if (titleEl) titleEl.textContent = (kind === "orig" ? "🎼 원곡 해외 우회 재생 (Original Bypass)" : "🌐 해외 시청 우회 재생 (Overseas Bypass)");
+_ytBypassCurrentQuery = (isOrig ? (LIVE_YT_ORIG_QUERY || LIVE_YT_MAIN_QUERY) : (LIVE_YT_MAIN_QUERY || LIVE_YT_ORIG_QUERY));
+if (titleEl) {
+if (isStandardEmbed) {
+titleEl.textContent = isOrig ? "🎼 원곡 화면내 재생 (Original · In-Page)" : "▶ 학습곡 화면내 재생 (Study Song · In-Page)";
+} else {
+titleEl.textContent = isOrig ? "🌐 원곡 우회 재생 (Original Bypass)" : "🌐 해외 우회 재생 (Region-Bypass)";
+}
+}
 if (searchEl) searchEl.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(_ytBypassCurrentQuery);
 if (vid) {
+const host = isStandardEmbed ? "https://www.youtube.com/embed/" : "https://www.youtube-nocookie.com/embed/";
 const origParam = (location.protocol === "http:" || location.protocol === "https:") ? ("&origin=" + encodeURIComponent(location.origin)) : "";
-wrap.innerHTML = '<iframe id="yt-bypass-iframe" onload="initYtBypassIframeListening()" src="https://www.youtube-nocookie.com/embed/' + vid + '?rel=0&modestbranding=1&enablejsapi=1&playsinline=1' + origParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>';
+wrap.innerHTML = '<iframe id="yt-bypass-iframe" onload="initYtBypassIframeListening()" src="' + host + vid + '?rel=0&modestbranding=1&enablejsapi=1&playsinline=1' + origParam + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>';
 } else {
 wrap.innerHTML = '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#e2e8f0;font-size:12.5px;">영상 ID를 인식하지 못했습니다. 위 [🔍 제목 검색 (Search Title)]를 눌러 시청하세요.</div>';
 }
@@ -5028,6 +5139,7 @@ _ytBypassIsOpen = true;
 _ytBypassUserPlaying = false;
 panel.style.display = "block";
 updateYtBypassBgStatusUI();
+onYtAndroidPopupOptionToggle(_ytAndroidPopupEnabled);
 if (_ytBypassBgPlayEnabled) {
 startYtBgKeepAlive();
 }
@@ -6364,6 +6476,72 @@ num++;
 }
 return baseName + num;
 }
+let _pendingDupMemberCtx = null;
+function findCanonicalKnownMemberName(rawName) {
+const target = String(rawName || '').trim().toLowerCase();
+if (!target) return String(rawName || '').trim();
+const pools = [];
+(liveFixedMembers || []).forEach(n => pools.push(n));
+(LIVE_MEMBERS_META || []).forEach(m => { if (m && m.name) pools.push(m.name); });
+(liveAttendees || []).forEach(a => { if (a && a.name) pools.push(a.name); });
+(liveAttHistory || []).forEach(s => { (Array.isArray(s && s.attendees) ? s.attendees : []).forEach(n => pools.push(n)); });
+for (let i = 0; i < pools.length; i++) {
+const cand = String(pools[i] || '').trim();
+if (cand && cand.toLowerCase() === target) return cand;
+}
+return String(rawName || '').trim();
+}
+function openDuplicateNameModal(rawName, canonicalName, numberedName, isListener, inputEl) {
+const modal = document.getElementById('live-dup-name-modal');
+if (!modal) {
+finalizeAddLiveNewMember(canonicalName, isListener, inputEl);
+return;
+}
+_pendingDupMemberCtx = { rawName: rawName, canonicalName: canonicalName, numberedName: numberedName, isListener: isListener, inputEl: inputEl };
+const qKr = document.getElementById('dup-name-question-kr');
+const qEn = document.getElementById('dup-name-question-en');
+const yTitle = document.getElementById('dup-yes-title');
+const yDesc = document.getElementById('dup-yes-desc');
+const nTitle = document.getElementById('dup-no-title');
+const nDesc = document.getElementById('dup-no-desc');
+const safeCanon = escLiveHtml(canonicalName);
+const safeNum = escLiveHtml(numberedName);
+if (qKr) qKr.textContent = '이전에 Salvador 파티에 참석한 적이 있는 기존 "' + canonicalName + '" 본인인가요?';
+if (qEn) qEn.textContent = 'Are you the existing "' + canonicalName + '" who has attended Salvador\'s party before?';
+if (yTitle) yTitle.textContent = '✅ YES — 네, 기존 "' + canonicalName + '" 본인입니다 (Yes, Existing Member)';
+if (yDesc) {
+const roleDescKr = isListener
+? '리스너 출석 기록으로 이어서 집계됩니다. (리스너는 정기멤버 승급 대상 제외)'
+: '과거 출석 횟수와 합산되어 누적 출석률·순위 및 Rising Star / Regular(정기멤버) 등급이 자동 연동됩니다.';
+const roleDescEn = isListener
+? 'Continues existing Listener attendance count (Listeners are not promoted to Regular).'
+: 'Merges with past attendance history, rank, and Rising Star / Regular status.';
+yDesc.innerHTML =
+'• <strong>등록 이름:</strong> 기존 <strong>' + safeCanon + '</strong> 그대로 출석 체크<br/>' +
+'• <strong>적용 결과:</strong> ' + roleDescKr + '<br/>' +
+'<span style="font-size:10.5px; color:#15803d; font-weight:600;">Result: Checked in as existing "' + safeCanon + '". ' + roleDescEn + '</span>';
+}
+if (nTitle) nTitle.textContent = '🆕 NO — 아니요, 처음 온 동명이인(신규)입니다 (No, New Person)';
+if (nDesc) {
+nDesc.innerHTML =
+'• <strong>등록 이름:</strong> 구분 번호가 자동 부여된 <strong>' + safeNum + '</strong> 이름으로 신규 등록<br/>' +
+'• <strong>적용 결과:</strong> 기존 ' + safeCanon + '님의 출석 기록과 섞이지 않고, 오늘부터 신규 1회 출석으로 별도 집계됩니다.<br/>' +
+'<span style="font-size:10.5px; color:#1d4ed8; font-weight:600;">Result: Registered separately as "' + safeNum + '" starting fresh (1 session) so records never mix.</span>';
+}
+modal.style.display = 'flex';
+}
+function closeDuplicateNameModal() {
+const modal = document.getElementById('live-dup-name-modal');
+if (modal) modal.style.display = 'none';
+_pendingDupMemberCtx = null;
+}
+function confirmDuplicateNameChoice(choice) {
+const ctx = _pendingDupMemberCtx;
+closeDuplicateNameModal();
+if (!ctx) return;
+const chosenName = (choice === 'yes') ? ctx.canonicalName : ctx.numberedName;
+finalizeAddLiveNewMember(chosenName, ctx.isListener, ctx.inputEl);
+}
 function addLiveNewMember(zoneMode) {
 if (!checkAttendanceAllowedWithAlert()) return;
 const roleSel = document.getElementById('live-new-member-role');
@@ -6373,19 +6551,17 @@ const input = document.getElementById(zoneMode === 'listener' ? 'live-new-listen
 const rawName = (input ? input.value : '').trim();
 if (!rawName) return;
 const knownSet = getAllKnownServerMemberNamesLower();
-let finalName = rawName;
 if (knownSet.has(rawName.toLowerCase())) {
-const isYes = confirm(
-'Salvador 파티가 처음인가요? (서버에 "' + rawName + '" 이름이 이미 있습니다)\n' +
-'Is this your first time at Salvador\'s party? (Name "' + rawName + '" already exists on server)\n\n' +
-'• [확인 / Yes]: 기존 "' + rawName + '" 출석률 집계 및 등급 분류' + (isListener ? ' (리스너는 정규멤버 승급 불가)' : ' (Rising Star / Regular 자동 반영)') + '\n' +
-'• [취소 / No]: 신규 인원으로 이름 뒤에 번호 자동 부여 (예: ' + generateNumberedNewMemberName(rawName, knownSet) + ')'
-);
-if (!isYes) {
-finalName = generateNumberedNewMemberName(rawName, knownSet);
+const canonicalName = findCanonicalKnownMemberName(rawName);
+const numberedName = generateNumberedNewMemberName(rawName, knownSet);
+openDuplicateNameModal(rawName, canonicalName, numberedName, isListener, input);
+return;
 }
+finalizeAddLiveNewMember(rawName, isListener, input);
 }
-const lowerNm = finalName.toLowerCase();
+function finalizeAddLiveNewMember(finalName, isListener, input) {
+const lowerNm = String(finalName || '').trim().toLowerCase();
+if (!lowerNm) return;
 if (isListener) {
 liveListeners.add(lowerNm);
 } else {
@@ -6417,9 +6593,25 @@ if (curIdx >= 0) liveAttendees[curIdx].type = '고정멤버';
 renderLiveAttendanceUI();
 syncAttendanceToSheet('add', finalName, memberType);
 if (promoted.some(p => p.name.toLowerCase() === lowerNm) || (memberType === '고정멤버' && totalDays >= promoDays)) {
-alert('🎉 축하합니다! "' + finalName + '" 님이 출석 ' + promoDays + '회 이상을 달성하여 Regular(정기멤버)로 승급·고정되었습니다!\nCongratulations! "' + finalName + '" is now permanently a Regular Member!');
+showPrettyNoticeModal({
+theme: 'ok',
+icon: '🎉',
+titleKr: '정기멤버(Regular) 자동 승급 축하합니다!',
+titleEn: 'Promoted to Regular Member!',
+pillText: '👑 ' + finalName + ' · 누적 ' + totalDays + '회',
+bodyKr: '"' + finalName + '" 님이 스피커 출석 ' + promoDays + '회 이상을 달성하여 Regular(정기멤버)로 승급·고정되었습니다!',
+bodyEn: 'Congratulations! "' + finalName + '" reached ' + promoDays + '+ Speaker sessions and is now a Regular Member!'
+});
 } else if (memberType !== '고정멤버' && totalDays >= risingMin) {
-alert('✨ "' + finalName + '" 님은 누적 ' + totalDays + '회 출석으로 Rising Star로 분류되었습니다! (Rising Star: ' + totalDays + ' sessions)');
+showPrettyNoticeModal({
+theme: 'ok',
+icon: '✨',
+titleKr: 'Rising Star(라이징 스타) 분류 완료!',
+titleEn: 'Classified as Rising Star!',
+pillText: '✨ ' + finalName + ' · 누적 ' + totalDays + '회',
+bodyKr: '"' + finalName + '" 님은 누적 ' + totalDays + '회 출석으로 라이징 스타(Rising Star)로 분류되었습니다.',
+bodyEn: '"' + finalName + '" is classified as a Rising Star with ' + totalDays + ' Speaker sessions.'
+});
 }
 } else {
 renderLiveAttendanceUI();
