@@ -1571,9 +1571,9 @@ Kidung
 <a id="yt-main-play-link" href="https://youtu.be/CYeiTNwor0E?si=VLCKNKgcVGB3rY0e" target="_blank" rel="noopener" onclick="return onMainYoutubeBtnClick(event, 'main')" class="sheet-pill-badge" style="display:inline-flex; align-items:center; gap:4px; background:#dc2626; color:#ffffff; text-decoration:none; font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px; box-shadow:0 1px 3px rgba(220,38,38,0.28); cursor:pointer;">
 ▶ 학습곡 YouTube 듣기 (Study Song)
 </a>
-<select id="yt-main-open-mode" class="no-print" onchange="onYtMainOpenModeChange(this.value)" title="학습곡 YouTube 버튼 재생 방식 선택 (기본: 새창 열기 / Select YouTube playback mode)" style="padding:5px 9px; border-radius:999px; border:1.5px solid #fca5a5; background:#fff1f2; color:#991b1b; font-size:11px; font-weight:800; cursor:pointer; -webkit-appearance:menulist;">
-<option value="newtab" selected>↗️ 새창 열기 (New Tab)</option>
-<option value="embed">📺 화면내 재생 (In-Page)</option>
+<select id="yt-main-open-mode" class="no-print" onchange="onYtMainOpenModeChange(this.value)" title="학습곡 YouTube 버튼 재생 방식 선택 (기본: 화면내 재생 / Select YouTube playback mode)" style="padding:5px 9px; border-radius:999px; border:1.5px solid #fca5a5; background:#fff1f2; color:#991b1b; font-size:11px; font-weight:800; cursor:pointer; -webkit-appearance:menulist;">
+<option value="embed" selected>📺 화면내 재생 (In-Page)</option>
+<option value="newtab">↗️ 새창 열기 (New Tab)</option>
 </select>
 <button type="button" onclick="toggleOverseasYtBypass('main')" class="no-print" style="display:inline-flex;align-items:center;gap:4px;padding:6px 12px;border-radius:999px;background:#1e293b;color:#ffffff;border:none;font-weight:700;font-size:11.5px;cursor:pointer;-webkit-appearance:none;touch-action:manipulation;" title="지역 제한·오류 시 화면내 우회 임베드(nocookie) 재생 (Play inline via region-bypass embed)">
 🌐 해외 우회 재생 (Region-Bypass)
@@ -3619,7 +3619,7 @@ Used before a clause to connect a figurative or hypothetical situation.
 </select>
 </div>
 <div class="att-rule-box" data-pdf-keep-with-next="true" style="font-size:11.5px; font-weight:700; color:#4338ca; background:#eef2ff; border:1px solid #c7d2fe; border-radius:8px; padding:6px 10px; margin-bottom:10px;">
-📌 [인도네시아어 (Indonesian)] 출석률 랭킹은 1번째 노래(No.001)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (ID ranking from Song #001)
+📌 [한국어 (Korean)] 출석률 랭킹은 73번째 노래(No.073)부터 별도 집계됩니다 · 출석 미입력(0명) 곡 제외. (KR ranking from Song #073)
 </div>
 <div class="print-block att-podium-grid" data-pdf-atomic="att-podium" style="display:grid; grid-template-columns:repeat(1, 1fr); gap:10px; margin-bottom:10px; break-inside:avoid; page-break-inside:avoid;">
 
@@ -4631,8 +4631,8 @@ const LIVE_MEMBERS_META = [];
 let liveRankPeriod = "ALL";
 let liveRankShowAll = false;
 const LIVE_SONG_TITLE = "Kidung";
-const LIVE_ADMIN_PW_SALT = "sal_001_f2ekcio4";
-const LIVE_ADMIN_PW_HASH = "e58e7605afaa49af079114ad1d844e3d0dee0595d26aa42e544767eed818d1be";
+const LIVE_ADMIN_PW_SALT = "sal_001_4anwqshs";
+const LIVE_ADMIN_PW_HASH = "37583d80709fcee8d1057fc8ff311f4a7dab088fe3c666f0c478eed1af550cb8";
 const LIVE_ADMIN_GLOBAL_SALT = "salvador_global_admin_v1";
 const LIVE_ADMIN_GLOBAL_HASH = "0b0431afde66db0fcf2487d21788ce98a43d6ca9573adb958d772c4ec5dca54f";
 const LIVE_ADMIN_AUTH_STORAGE_KEY = 'salvador_admin_verified_hash_v1';
@@ -5119,18 +5119,26 @@ const LIVE_YT_ORIG_URL = "";
 const LIVE_YT_MAIN_QUERY = "Kidung Nabila Maharani";
 const LIVE_YT_ORIG_QUERY = "Kidung Nabila Maharani";
 const LIVE_YT_QUERY = LIVE_YT_MAIN_QUERY || LIVE_YT_ORIG_QUERY;
-let _ytMainOpenMode = "newtab";
+const DEFAULT_STUDY_YT_PLAY_MODE = "embed";
+let _ytMainOpenMode = DEFAULT_STUDY_YT_PLAY_MODE;
+let _ytMainOpenModeUserChanged = false;
 let _ytBypassCurrentQuery = LIVE_YT_MAIN_QUERY;
 function extractYouTubeId(u) {
 const m = String(u || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
 return m ? m[1] : "";
 }
-function onYtMainOpenModeChange(val) {
-_ytMainOpenMode = (val === "embed") ? "embed" : "newtab";
+function applyYtMainOpenModeUI(mode, fromUser) {
+_ytMainOpenMode = (mode === "newtab") ? "newtab" : "embed";
+if (fromUser) _ytMainOpenModeUserChanged = true;
+const sel = document.getElementById("yt-main-open-mode");
+if (sel) sel.value = _ytMainOpenMode;
 const mainBtn = document.getElementById("yt-main-play-link");
 if (mainBtn) {
-mainBtn.title = _ytMainOpenMode === "embed" ? "HTML 화면 안에서 YouTube 임베드 재생 (In-Page Embed)" : "YouTube 새창/앱으로 열기 (Open in New Tab · Default)";
+mainBtn.title = _ytMainOpenMode === "embed" ? "HTML 화면 안에서 YouTube 임베드 재생 (In-Page Embed · Default)" : "YouTube 새창/앱으로 열기 (Open in New Tab)";
 }
+}
+function onYtMainOpenModeChange(val) {
+applyYtMainOpenModeUI(val, true);
 }
 function onMainYoutubeBtnClick(ev, kind) {
 const sel = document.getElementById("yt-main-open-mode");
@@ -6390,6 +6398,10 @@ safeSetLocal(LIVE_RISING_THRESHOLD_KEY, String(liveRisingStarThreshold));
 thUpdated = true;
 }
 if (thUpdated) updateLivePromotionNoticeUI();
+const srvYtMode = String(srvTh.studyYoutubePlayMode || data.studyYoutubePlayMode || '').trim();
+if ((srvYtMode === 'embed' || srvYtMode === 'newtab') && !_ytMainOpenModeUserChanged) {
+applyYtMainOpenModeUI(srvYtMode, false);
+}
 }
 if (Array.isArray(data.fixedMembers) && data.fixedMembers.length > 0) {
 liveFixedMembers = data.fixedMembers.map(n => String(n || '').trim()).filter(Boolean);
