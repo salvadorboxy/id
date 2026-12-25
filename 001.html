@@ -512,6 +512,10 @@ p, div, td, li { orphans: 3; widows: 3; }
   0%, 100% { box-shadow: 0 0 10px rgba(250, 204, 21, 0.65), 0 0 18px rgba(236, 72, 153, 0.55); }
   50% { box-shadow: 0 0 16px rgba(56, 189, 248, 0.8), 0 0 24px rgba(236, 72, 153, 0.75); }
 }
+@keyframes karaokeExitSoftBlink {
+  0%, 100% { opacity: 1; filter: brightness(1.06); transform: scale(1); box-shadow: 0 0 10px rgba(250, 204, 21, 0.75), 0 0 20px rgba(225, 29, 72, 0.65); }
+  50% { opacity: 0.42; filter: brightness(0.92); transform: scale(0.985); box-shadow: 0 0 4px rgba(250, 204, 21, 0.22), 0 0 8px rgba(225, 29, 72, 0.22); }
+}
 tr.lyric-tts-row {
   transition: background 0.35s ease, box-shadow 0.35s ease;
 }
@@ -608,11 +612,12 @@ tr.lyric-tts-row.karaoke-mode-active .lyric-presenter-bar {
 tr.lyric-tts-row.karaoke-mode-active .lyric-presenter-bar .presenter-lbl {
   color: #f8fafc !important;
 }
-tr.lyric-tts-row.karaoke-mode-active .lyric-sing-btn {
+tr.lyric-tts-row.karaoke-mode-active .lyric-sing-btn:not(.sing-locked) {
   background: linear-gradient(135deg, #e11d48, #f97316) !important;
   color: #ffffff !important;
   border-color: #fde047 !important;
-  animation: karaokeBtnGlow 1.8s ease-in-out infinite;
+  animation: karaokeExitSoftBlink 2.6s ease-in-out infinite;
+  will-change: opacity, transform, box-shadow;
 }
 @keyframes prettyNoticePopIn {
   0% { opacity: 0; transform: scale(0.92) translateY(8px); }
@@ -4315,8 +4320,8 @@ const LIVE_MEMBERS_META = [];
 let liveRankPeriod = "ALL";
 let liveRankShowAll = false;
 const LIVE_SONG_TITLE = "Kidung";
-const LIVE_ADMIN_PW_SALT = "sal_001_qv0mpzr4";
-const LIVE_ADMIN_PW_HASH = "c1729917285f723b81201071e4e625b0a0ae0356073cc86e45c204ccb0a46af1";
+const LIVE_ADMIN_PW_SALT = "sal_001_pbsh41p1";
+const LIVE_ADMIN_PW_HASH = "859990e0836c313eeb654478d23161b329733aaa6a9da59b4b4f919c5b63ee55";
 const LIVE_ADMIN_GLOBAL_SALT = "salvador_global_admin_v1";
 const LIVE_ADMIN_GLOBAL_HASH = "0b0431afde66db0fcf2487d21788ce98a43d6ca9573adb958d772c4ec5dca54f";
 const LIVE_ADMIN_AUTH_STORAGE_KEY = 'salvador_admin_verified_hash_v1';
