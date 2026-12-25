@@ -718,11 +718,95 @@ tr.lyric-tts-row.karaoke-mode-active .lyric-practice-bar .practice-lbl {
     box-shadow: none !important;
     animation: none !important;
   }
-  .karaoke-stage-banner, .lyric-clap-bar, .lyric-sing-btn { display: none !important; }
+  .karaoke-stage-banner, .lyric-clap-bar, .lyric-sing-btn, #study-tools-main-bar { display: none !important; }
+}
+/* Ver.1.54: Personal Study Tools (TTS playback & controls) Bulk Hide/Show — Default: Hidden */
+body.hide-study-tools .tts-ctrl-group,
+body.hide-study-tools .tts-btn,
+body.hide-study-tools .study-tools-only {
+  display: none !important;
+}
+#study-tools-main-bar {
+  max-width: 1020px;
+  margin: 10px auto 0 auto;
+  padding: 0 12px;
+}
+body.mode-tablet #study-tools-main-bar { max-width: 768px; }
+body.mode-phone #study-tools-main-bar { max-width: 100%; padding: 0 10px; }
+.study-tools-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 2px solid #cbd5e1;
+  background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.07);
+  transition: all 0.2s ease;
+}
+.study-tools-card.is-on {
+  border-color: #10b981;
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdfa 100%);
+  box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+}
+.study-tools-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 900;
+  background: #e2e8f0;
+  color: #334155;
+  white-space: nowrap;
+}
+.study-tools-card.is-on .study-tools-pill {
+  background: #059669;
+  color: #ffffff;
+}
+.study-tools-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 2px solid #059669;
+  background: linear-gradient(135deg, #059669, #0d9488);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-appearance: none;
+  touch-action: manipulation;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.study-tools-toggle-btn:active { transform: scale(0.97); }
+.study-tools-toggle-btn.is-on {
+  border-color: #475569;
+  background: linear-gradient(135deg, #334155, #1e293b);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22);
+}
+.reader-btn-study-off {
+  background: linear-gradient(135deg, #059669, #0d9488) !important;
+  border-color: #34d399 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+}
+.reader-btn-study-on {
+  background: linear-gradient(135deg, #047857, #0f766e) !important;
+  border-color: #6ee7b7 !important;
+  color: #fef08a !important;
+  font-weight: 900 !important;
 }
 </style>
 </head>
-<body class="mode-phone os-android">
+<body class="mode-phone os-android hide-study-tools">
 <div class="sticky-reader-bar no-print">
 <!-- Row 1: View Mode (Phone/Tablet/PC + Phone OS Android/iPhone) & Font Size (Bilingual KR/EN) -->
 <div class="bar-row">
@@ -740,6 +824,7 @@ tr.lyric-tts-row.karaoke-mode-active .lyric-practice-bar .practice-lbl {
 <button type="button" id="btn-open-party-guide" class="reader-btn" style="background:#d97706; border-color:#f59e0b; color:#ffffff;" onclick="openPartyGuideModal()" title="파티 소개 및 진행 가이드 보기 (View Party Guide)">🎉 파티소개 (Party Guide)</button>
 <button type="button" id="btn-open-level-check" class="reader-btn" style="background:#0284c7; border-color:#38bdf8; color:#ffffff;" onclick="openLevelCheckModal()" title="한국어 레벨 안내 및 개인별 레벨 체크 (Level Guide & Self-Check)">🌊 레벨체크 (Level Check)</button>
 <button type="button" id="btn-reset-level-badge" class="reader-btn" style="background:#334155; border-color:#64748b; color:#e2e8f0;" onclick="clearSavedLevelBadge()" title="상단 레벨 표시 초기화 (Reset Saved Level Display)">↺ 레벨초기화 (Reset Level)</button>
+<button type="button" id="btn-study-tools-bar" class="reader-btn reader-btn-study-off" onclick="toggleStudyToolsVisibility()" title="듣기·반복·음성/속도 제어 등 개인학습 버튼 일괄 표시/숨김 (Toggle Personal Study & Audio Buttons)">🎧 개인학습 OFF (켜기)</button>
 </div>
 <div class="bar-group">
 <span>🔤 글자크기 (Font Size):</span>
@@ -761,7 +846,7 @@ tr.lyric-tts-row.karaoke-mode-active .lyric-practice-bar .practice-lbl {
 
 <button type="button" id="btn-lang-all" class="reader-btn" onclick="showAllDisplayLangs()" title="모든 언어 표시 (Show All Languages)">전체 (All)</button>
 </div>
-<div class="bar-group">
+<div class="bar-group study-tools-only">
 <span>🗣️ 음성 (Voice):</span>
 <select id="tts-voice-select" class="reader-select" style="max-width:140px;" title="한국어 음성 선택 (Korean Voice)"></select>
 <span>⏱️ 속도 (Speed):</span>
@@ -776,8 +861,25 @@ tr.lyric-tts-row.karaoke-mode-active .lyric-practice-bar .practice-lbl {
 </div>
 </div>
 </div>
+<!-- Ver.1.54: Prominent Main Personal Study Buttons Toggle & Status Banner (Default: Hidden) -->
+<div id="study-tools-main-bar" class="no-print">
+<div id="study-tools-card" class="study-tools-card">
+<div style="display:flex; flex-direction:column; gap:3px; min-width:0; flex:1 1 240px;">
+<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+<span id="study-tools-status-badge" class="study-tools-pill">🧼 개인학습 버튼 숨김 (Study Tools: OFF)</span>
+<span style="font-size:11.5px; font-weight:800; color:#1e293b;">듣기(🔊▶) · 반복(🔁) · 음성/속도 제어</span>
+</div>
+<div id="study-tools-status-desc" style="font-size:11.5px; color:#475569; line-height:1.45;">
+깔끔한 파티 화면입니다. 혼자 듣기·발음 연습이 필요할 때 오른쪽 버튼을 눌러 개인학습 버튼을 켜세요. <span style="color:#64748b;">(Clean Party View · Tap button to show self-study audio controls)</span>
+</div>
+</div>
+<button type="button" id="btn-study-tools-main" class="study-tools-toggle-btn" onclick="toggleStudyToolsVisibility()">
+🎧 개인학습 버튼 표시 (Show Study)
+</button>
+</div>
+</div>
 <!-- Top Device-Specific TTS Engine Installation Guide -->
-<div id="tts-install-guide-wrap" class="no-print" style="max-width:860px; margin:10px auto 0 auto; padding:0 12px;">
+<div id="tts-install-guide-wrap" class="no-print study-tools-only" style="max-width:860px; margin:10px auto 0 auto; padding:0 12px;">
 <div style="background:#f0fdfa; border:1px solid #5eead4; border-left:5px solid #0d9488; border-radius:10px; overflow:hidden; font-size:12px;">
 <button type="button" onclick="toggleTtsGuideBox()" style="width:100%; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 12px; background:transparent; border:none; color:#115e59; font-weight:800; font-size:12px; cursor:pointer; text-align:left; -webkit-appearance:none;">
 <span>🔊 기기별 TTS 음성 엔진 설치 방법 안내 (How to Install TTS Voices: iPhone / Android / PC)</span>
@@ -1684,7 +1786,7 @@ style="padding:6px 12px; border-radius:8px; border:none; background:#7e22ce; col
 <div class="doc-section-header" data-pdf-section-header="lyrics" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:15px;">
 <span>🎶 본문. 행별 다국어 가사 (Lyrics Translation Part · ID 강조 → KR / EN / JP)</span>
 
-<span class="no-print" style="display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap;">
+<span class="no-print study-tools-only" style="display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap;">
 <button type="button" onclick="speakAllLyricsMultilingual()" class="tts-btn" style="background:#4f46e5; color:#ffffff; border:1px solid #4338ca; border-radius:999px; padding:2px 9px; font-size:11px; font-weight:800; cursor:pointer;" title="각 언어별 원어민 발음으로 전체 듣기 (Listen All Languages)">🔊 전체 듣기 (All)</button>
 <button type="button" onclick="speakLyricsByLang('ko-KR')" class="tts-btn" style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">🔊 KR</button>
 <button type="button"  onclick="speakLyricsByLang('en-US')" class="tts-btn" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">🔊 EN</button>
@@ -3029,7 +3131,7 @@ title="학습 기록 삭제 (Clear Study Notes)">✕</button>
 <div class="doc-section-header" data-pdf-section-header="vocab" data-pdf-appendix="true" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:15px;">
 <span>📖 부록 1. 핵심단어 및 표현 (Appendix 1: Key Words &amp; Expressions)</span>
 
-<span class="no-print" style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
+<span class="no-print study-tools-only" style="display:inline-flex; gap:5px; align-items:center; flex-wrap:wrap;">
 <button type="button" onclick="speakVocabByLang('ko-KR')" class="tts-btn" style="background:#eef2ff; color:#3730a3; border:1px solid #c7d2fe; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">🔊 KR 전체 (All KR)</button>
 <button type="button" onclick="speakVocabByLang('en-US')" class="tts-btn" style="background:#ecfdf5; color:#065f46; border:1px solid #a7f3d0; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">🔊 EN 전체 (All EN)</button>
 <button type="button" onclick="stopAllSpeech()" class="tts-btn" style="background:#fff1f2; color:#be123c; border:1px solid #fecdd3; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; cursor:pointer;">⏹️ 중지 (Stop)</button>
@@ -3485,6 +3587,45 @@ applyDisplayLangClasses();
 function showAllDisplayLangs() {
 visibleLangs = { en: true, id: true, jp: true, es: true, fr: true, de: true };
 applyDisplayLangClasses();
+}
+// Ver.1.54: Personal Study Tools (TTS playback & controls) Bulk Toggle — Default: Hidden (false)
+let showStudyTools = false;
+function applyStudyToolsVisibility() {
+const isOn = Boolean(showStudyTools);
+document.body.classList.toggle('hide-study-tools', !isOn);
+if (!isOn && typeof stopAllSpeech === 'function') {
+try { stopAllSpeech(); } catch (_) {}
+}
+const card = document.getElementById('study-tools-card');
+if (card) card.classList.toggle('is-on', isOn);
+const badge = document.getElementById('study-tools-status-badge');
+if (badge) {
+badge.textContent = isOn
+? '🎧 개인학습 버튼 표시중 (Study Tools: ON)'
+: '🧼 개인학습 버튼 숨김 (Study Tools: OFF)';
+}
+const desc = document.getElementById('study-tools-status-desc');
+if (desc) {
+desc.innerHTML = isOn
+? '모든 문장·단어·예문의 <strong>🔊 듣기 · 🔁 반복 · 🗣️ 음성/속도 제어</strong> 버튼이 표시되었습니다. <span style="color:#047857;">(Self-study audio &amp; voice controls are visible)</span>'
+: '깔끔한 파티 화면입니다. 혼자 듣기·발음 연습이 필요할 때 오른쪽 버튼을 눌러 개인학습 버튼을 켜세요. <span style="color:#64748b;">(Clean Party View · Tap button to show self-study audio controls)</span>';
+}
+const mainBtn = document.getElementById('btn-study-tools-main');
+if (mainBtn) {
+mainBtn.classList.toggle('is-on', isOn);
+mainBtn.textContent = isOn
+? '🙈 개인학습 버튼 숨기기 (Hide Study)'
+: '🎧 개인학습 버튼 표시 (Show Study)';
+}
+const barBtn = document.getElementById('btn-study-tools-bar');
+if (barBtn) {
+barBtn.className = 'reader-btn ' + (isOn ? 'reader-btn-study-on' : 'reader-btn-study-off');
+barBtn.textContent = isOn ? '🎧 개인학습 ON (숨기기)' : '🎧 개인학습 OFF (켜기)';
+}
+}
+function toggleStudyToolsVisibility(forceVal) {
+showStudyTools = (typeof forceVal === 'boolean') ? forceVal : !showStudyTools;
+applyStudyToolsVisibility();
 }
 function applyViewModeClasses() {
 document.body.classList.remove('mode-phone', 'mode-pc', 'mode-tablet', 'os-android', 'os-iphone', 'os-ios', 'os-windows', 'os-mac', 'os-other');
@@ -4320,8 +4461,8 @@ const LIVE_MEMBERS_META = [];
 let liveRankPeriod = "ALL";
 let liveRankShowAll = false;
 const LIVE_SONG_TITLE = "Kidung";
-const LIVE_ADMIN_PW_SALT = "sal_001_0xqbzv5v";
-const LIVE_ADMIN_PW_HASH = "e7e57f889ad99090c9034fd8d1397fa0ccc8a50a234b84558d4aeb8a5de305a1";
+const LIVE_ADMIN_PW_SALT = "sal_001_ky0kiyci";
+const LIVE_ADMIN_PW_HASH = "58cdb2f991ea2a7281a890f820876beda3559b6e7428530f27629d9cd52ae69a";
 const LIVE_ADMIN_GLOBAL_SALT = "salvador_global_admin_v1";
 const LIVE_ADMIN_GLOBAL_HASH = "0b0431afde66db0fcf2487d21788ce98a43d6ca9573adb958d772c4ec5dca54f";
 const LIVE_ADMIN_AUTH_STORAGE_KEY = 'salvador_admin_verified_hash_v1';
@@ -7799,6 +7940,7 @@ livePresenters = Object.assign({}, livePresenters, parsedPres);
 }
 try { loadMyLiveIdentity(); } catch (_) {}
 try { applyViewModeClasses(); } catch (_) {}
+try { applyStudyToolsVisibility(); } catch (_) {}
 try { updateLivePromotionNoticeUI(); } catch (_) {}
 try { updateLevelCheckHeaderBadge(); } catch (_) {}
 try { renderLiveFixedMemberButtons(); } catch (_) {}
